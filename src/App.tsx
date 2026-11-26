@@ -282,7 +282,7 @@ export default function App() {
                 Melestarikan suara daerah, satu sample demi satu.
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-                Nusantara Samples adalah konsep perpustakaan sample untuk produser musik yang ingin
+                Swaraloka adalah konsep perpustakaan sample untuk produser musik yang ingin
                 memasukkan warna alat musik tradisional Indonesia ke dalam karya mereka. Versi ini
                 berfokus pada pengalaman menjelajah dan preview — seluruh audio demo dihasilkan secara
                 real-time di browser menggunakan Web Audio API.
@@ -309,7 +309,7 @@ export default function App() {
         </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 py-8 text-[11px] text-muted">
-          <p>© 2026 Nusantara Samples — prototype konsep, bukan layanan komersial.</p>
+          <p>© 2026 Swaraloka — prototype konsep, bukan layanan komersial.</p>
           <p className="flex items-center gap-1.5">
             Dibuat untuk musik Indonesia
             <span className="text-amber">✦</span>

@@ -14,8 +14,8 @@ export function Header({ query, onQueryChange }: HeaderProps) {
             <Icon name="wave" className="h-5 w-5" />
           </span>
           <span className="leading-none">
-            <span className="block text-[13px] font-extrabold tracking-tight sm:text-sm">NUSANTARA</span>
-            <span className="block text-[10px] font-semibold tracking-[0.24em] text-amber">SAMPLES</span>
+            <span className="block text-[13px] font-extrabold tracking-tight sm:text-sm">SWARALOKA</span>
+            <span className="block text-[9px] font-semibold tracking-[0.2em] text-amber">SAMPLE NUSANTARA</span>
           </span>
         </a>
 
@@ -56,7 +56,7 @@ export function Header({ query, onQueryChange }: HeaderProps) {
         </button>
 
         <div className="hidden h-9 w-9 shrink-0 place-items-center rounded-full border border-amber/40 bg-amber/10 text-[11px] font-bold text-amber md:grid">
-          NS
+          SL
         </div>
       </div>
     </header>

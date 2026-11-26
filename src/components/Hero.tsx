@@ -86,7 +86,7 @@ export function Hero() {
 
             <div className="relative mt-6 h-40 rounded-2xl border border-line/70 bg-ink/60 px-4 py-5">
               <div className="absolute inset-0 rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(240,169,60,0.12),transparent_65%)]" />
-              <Waveform seed="hero-nusantara-samples" bars={54} className="relative" color="#f0a93c" active progress={0.62} />
+              <Waveform seed="hero-swaraloka" bars={54} className="relative" color="#f0a93c" active progress={0.62} />
             </div>
 
             <div className="mt-5 flex items-center gap-4">

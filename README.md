@@ -1,4 +1,4 @@
-# Nusantara Samples (Prototype)
+# Swaraloka (Prototype)
 
 Prototype frontend perpustakaan sample alat musik tradisional Indonesia, terinspirasi Splice.
 Fokus versi ini: katalog dengan pencarian/filter dan audio preview yang disintesis langsung
