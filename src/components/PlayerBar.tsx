@@ -1,12 +1,13 @@
-import type { Sample } from "../types";
+import type { SoundSample } from "../types";
 import { Icon } from "./Icon";
 
 interface PlayerBarProps {
-  sample: Sample | null;
+  sample: SoundSample | null;
   isPaused: boolean;
   progress: number;
   duration: number;
   volume: number;
+  notice?: string | null;
   onTogglePlay: () => void;
   onStop: () => void;
   onSeek: (seconds: number) => void;
@@ -28,6 +29,7 @@ export function PlayerBar({
   progress,
   duration,
   volume,
+  notice,
   onTogglePlay,
   onStop,
   onSeek,
@@ -48,10 +50,14 @@ export function PlayerBar({
           </div>
           <div className="min-w-0">
             <p className="truncate text-xs font-bold text-cream">
-              {sample ? sample.title : "Belum ada sample diputar"}
+              {sample ? `“${sample.name}”` : "Belum ada sample diputar"}
             </p>
             <p className="truncate text-[10px] text-muted">
-              {sample ? `${sample.instrument} · ${sample.genre}` : "Pilih sample di katalog"}
+              {notice
+                ? notice
+                : sample
+                  ? `oleh ${sample.username} · ${sample.license}`
+                  : "Pilih instrumen, lalu klik play"}
             </p>
           </div>
         </div>
@@ -104,7 +110,7 @@ export function PlayerBar({
               max={Math.max(duration, 0.1)}
               step={0.01}
               value={Math.min(progress, duration)}
-              disabled={!sample}
+              disabled={!sample || duration <= 0}
               onChange={(event) => onSeek(Number(event.target.value))}
               aria-label="Posisi playback"
               className="range-input w-full disabled:opacity-40"
@@ -135,7 +141,7 @@ export function PlayerBar({
             style={{ backgroundImage: volumeFill }}
           />
           <span className="rounded-md border border-line px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-muted">
-            Demo
+            Preview
           </span>
         </div>
       </div>

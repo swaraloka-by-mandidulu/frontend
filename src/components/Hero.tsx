@@ -2,9 +2,9 @@ import { Icon } from "./Icon";
 import { Waveform } from "./Waveform";
 
 const highlights = [
-  { value: "20+", label: "sample siap pakai" },
-  { value: "15", label: "instrumen tradisional" },
-  { value: "8", label: "daerah asal" },
+  { value: "11", label: "instrumen tradisional" },
+  { value: "MP3", label: "preview langsung" },
+  { value: "100%", label: "atribusi kreator" },
 ];
 
 const floatingChips: {
@@ -15,9 +15,9 @@ const floatingChips: {
   bottom?: string;
   delay: string;
 }[] = [
-  { label: "Bonang Barung", top: "14%", left: "2%", delay: "0s" },
-  { label: "Suling Bambu", top: "34%", right: "0%", delay: "0.7s" },
-  { label: "Kendang Sunda", bottom: "22%", left: "6%", delay: "1.2s" },
+  { label: "Bonang", top: "14%", left: "2%", delay: "0s" },
+  { label: "Suling", top: "34%", right: "0%", delay: "0.7s" },
+  { label: "Kendang", bottom: "22%", left: "6%", delay: "1.2s" },
 ];
 
 export function Hero() {
@@ -39,23 +39,23 @@ export function Hero() {
           </h1>
 
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
-            Jelajahi sample gamelan, angklung, suling, kendang, dan instrumen tradisional lainnya.
-            Dengarkan langsung di browser, lalu pakai sebagai fondasi karya kamu.
+            Cari sample gamelan, angklung, suling, kendang, dan instrumen tradisional lainnya.
+            Pilih instrumen, dengarkan preview-nya, lalu cek atribusi kreatornya.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="#katalog"
+              href="#instrumen"
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber px-5 text-sm font-bold text-ink transition hover:bg-amber-soft"
             >
-              Jelajahi katalog
+              Pilih instrumen
               <Icon name="arrow-right" className="h-4 w-4" />
             </a>
             <a
-              href="#unggulan"
+              href="#katalog"
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-5 text-sm font-semibold text-cream/90 transition hover:border-amber/50 hover:text-amber"
             >
-              Lihat yang unggulan
+              Lihat katalog
             </a>
           </div>
 
@@ -80,7 +80,7 @@ export function Hero() {
                 </span>
               </div>
               <span className="rounded-md border border-line px-2 py-1 text-[10px] font-medium text-muted">
-                Web Audio
+                Preview MP3
               </span>
             </div>
 
@@ -94,8 +94,8 @@ export function Hero() {
                 <Icon name="play" className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold">Gamelan Full Ensemble</p>
-                <p className="text-xs text-muted">Ensemble Gamelan · 92 BPM · A</p>
+                <p className="truncate text-sm font-bold">Contoh hasil pencarian gamelan</p>
+                <p className="text-xs text-muted">Preview dari Freesound · atribusi kreator</p>
               </div>
               <div className="flex h-6 items-end gap-[3px]">
                 {[0, 1, 2, 3].map((bar) => (

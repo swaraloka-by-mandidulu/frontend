@@ -1,137 +1,169 @@
 import { useEffect, useMemo, useState } from "react";
-import { audioEngine } from "./audio/synth";
+import { getInstrumentSamples, SamplesApiError } from "./api/samples";
+import { audioPlayer } from "./audio/player";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
-import { FilterPanel } from "./components/FilterPanel";
 import { Icon } from "./components/Icon";
+import { InstrumentPicker } from "./components/InstrumentPicker";
 import { PlayerBar } from "./components/PlayerBar";
 import { SampleCard } from "./components/SampleCard";
-import { samples } from "./data/samples";
-import type { Family, Sample, SortOption } from "./types";
+import { instrumentLabel } from "./data/instruments";
+import type { InstrumentId, SampleSearchResult, SoundSample } from "./types";
 
-function popularity(sample: Sample) {
-  return Number.parseFloat(sample.plays.replace(",", ".")) || 0;
+const PAGE_SIZE = 12;
+
+interface RequestState {
+  instrument: InstrumentId;
+  page: number;
+  token: number;
 }
 
 export default function App() {
-  const [query, setQuery] = useState("");
-  const [family, setFamily] = useState<Family | "Semua">("Semua");
-  const [genre, setGenre] = useState("Semua genre");
-  const [keyName, setKeyName] = useState("Semua nada");
-  const [bpmMax, setBpmMax] = useState(140);
-  const [sort, setSort] = useState<SortOption>("populer");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [request, setRequest] = useState<RequestState>({
+    instrument: "angklung",
+    page: 1,
+    token: 0,
+  });
+  const [result, setResult] = useState<SampleSearchResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<SamplesApiError | null>(null);
+  const [search, setSearch] = useState("");
 
-  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [playingId, setPlayingId] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.7);
+  const [playbackNotice, setPlaybackNotice] = useState<string | null>(null);
 
-  const playingSample = samples.find((sample) => sample.id === playingId) ?? null;
+  const playingSample = result?.data.results.find((sample) => sample.id === playingId) ?? null;
 
-  const filtered = useMemo(() => {
-    const search = query.trim().toLowerCase();
-    const result = samples.filter((sample) => {
-      const haystack = [
-        sample.title,
-        sample.instrument,
-        sample.family,
-        sample.genre,
-        sample.region,
-        ...sample.tags,
-      ]
-        .join(" ")
-        .toLowerCase();
+  const visibleResults = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term || !result) return result?.data.results ?? [];
+    return result.data.results.filter((sample) =>
+      [sample.name, ...sample.tags].join(" ").toLowerCase().includes(term),
+    );
+  }, [result, search]);
 
-      return (
-        (!search || haystack.includes(search)) &&
-        (family === "Semua" || sample.family === family) &&
-        (genre === "Semua genre" || sample.genre === genre) &&
-        (keyName === "Semua nada" || sample.key === keyName) &&
-        sample.bpm <= bpmMax
-      );
-    });
+  const totalPages = result ? Math.max(1, Math.ceil(result.data.count / PAGE_SIZE)) : 1;
 
-    return [...result].sort((a, b) => {
-      switch (sort) {
-        case "terbaru":
-          return Number(Boolean(b.isNew)) - Number(Boolean(a.isNew));
-        case "bpm-asc":
-          return a.bpm - b.bpm;
-        case "bpm-desc":
-          return b.bpm - a.bpm;
-        default:
-          return popularity(b) - popularity(a);
-      }
-    });
-  }, [query, family, genre, keyName, bpmMax, sort]);
-
-  const featured = samples.filter((sample) => sample.featured).slice(0, 4);
+  function stopPlayback() {
+    audioPlayer.stop();
+    setPlayingId(null);
+    setPaused(false);
+    setProgress(0);
+    setDuration(0);
+    setPlaybackNotice(null);
+  }
 
   useEffect(() => {
-    audioEngine.setVolume(volume);
+    const controller = new AbortController();
+    let active = true;
+    setLoading(true);
+    setError(null);
+
+    getInstrumentSamples(request.instrument, request.page, PAGE_SIZE, controller.signal)
+      .then((next) => {
+        if (!active) return;
+        stopPlayback();
+        setResult(next);
+      })
+      .catch((caught: unknown) => {
+        if (!active || controller.signal.aborted) return;
+        stopPlayback();
+        setError(
+          caught instanceof SamplesApiError
+            ? caught
+            : new SamplesApiError("Gagal memuat sample.", 0, "unknown", true),
+        );
+        setResult(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [request]);
+
+  useEffect(() => {
+    audioPlayer.setVolume(volume);
   }, [volume]);
 
-  function startSample(sample: Sample, offset = 0) {
-    audioEngine.play(
-      sample,
-      {
-        onProgress: (elapsed, total) => {
-          setProgress(elapsed);
-          setDuration(total);
+  async function startSample(sample: SoundSample) {
+    setPlaybackNotice(null);
+    try {
+      await audioPlayer.play(sample, {
+        onProgress: (current, total) => {
+          setProgress(current);
+          if (total > 0) setDuration(total);
         },
+        onDuration: (total) => setDuration(total),
         onEnded: () => {
           setPlayingId(null);
           setPaused(false);
           setProgress(0);
           setDuration(0);
         },
-      },
-      offset,
-    );
-    setPlayingId(sample.id);
-    setPaused(false);
-    setProgress(offset);
+        onError: (message) => {
+          setPlaybackNotice(message);
+          setPlayingId(null);
+          setPaused(false);
+          setProgress(0);
+          setDuration(0);
+        },
+      });
+      setPlayingId(sample.id);
+      setPaused(false);
+      setProgress(0);
+      setDuration(sample.duration);
+    } catch (caught) {
+      if ((caught as DOMException)?.name === "AbortError") return;
+      setPlaybackNotice("Preview tidak dapat diputar.");
+      setPlayingId(null);
+    }
   }
 
-  function toggleSample(sample: Sample) {
+  function toggleSample(sample: SoundSample) {
     if (playingId === sample.id) {
       if (paused) {
-        audioEngine.resume();
+        audioPlayer.resume();
         setPaused(false);
       } else {
-        audioEngine.pause();
+        audioPlayer.pause();
         setPaused(true);
       }
       return;
     }
-    startSample(sample);
-  }
-
-  function stopPlayback() {
-    audioEngine.stop();
-    setPlayingId(null);
-    setPaused(false);
-    setProgress(0);
-    setDuration(0);
+    void startSample(sample);
   }
 
   function skip(step: number) {
-    if (!playingSample) return;
-    const list = filtered.some((sample) => sample.id === playingSample.id) ? filtered : samples;
-    const index = list.findIndex((sample) => sample.id === playingSample.id);
+    const list = result?.data.results ?? [];
+    if (list.length === 0) return;
+    const index = list.findIndex((sample) => sample.id === playingId);
     const next = list[(index + step + list.length) % list.length];
-    startSample(next);
+    void startSample(next);
   }
 
-  function resetFilters() {
-    setQuery("");
-    setFamily("Semua");
-    setGenre("Semua genre");
-    setKeyName("Semua nada");
-    setBpmMax(140);
-    setSort("populer");
+  function selectInstrument(instrument: InstrumentId) {
+    stopPlayback();
+    setSearch("");
+    setRequest((previous) => ({ instrument, page: 1, token: previous.token + 1 }));
+  }
+
+  function goToPage(page: number) {
+    const target = Math.min(Math.max(page, 1), totalPages);
+    if (target === request.page) return;
+    stopPlayback();
+    setRequest((previous) => ({ ...previous, page: target, token: previous.token + 1 }));
+  }
+
+  function retry() {
+    setRequest((previous) => ({ ...previous, token: previous.token + 1 }));
   }
 
   useEffect(() => {
@@ -149,150 +181,163 @@ export default function App() {
 
   return (
     <div className="min-h-screen pb-28">
-      <Header query={query} onQueryChange={setQuery} />
+      <Header query={search} onQueryChange={setSearch} />
       <Hero />
-
-      <section id="unggulan" className="mx-auto max-w-[1440px] px-4 pt-14 sm:px-6 lg:px-10 lg:pt-20">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Pilihan editor</p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Mulai dari yang terbaik</h2>
-            <p className="mt-1.5 text-sm text-muted">Sample yang paling sering dipakai komunitas.</p>
-          </div>
-          <a
-            href="#katalog"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber transition hover:gap-2.5"
-          >
-            Lihat semua sample
-            <Icon name="arrow-right" className="h-4 w-4" />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {featured.map((sample) => (
-            <SampleCard
-              key={sample.id}
-              sample={sample}
-              isPlaying={playingId === sample.id}
-              isPaused={paused}
-              progress={playingId === sample.id ? progress : 0}
-              onToggle={toggleSample}
-            />
-          ))}
-        </div>
-      </section>
+      <InstrumentPicker
+        selected={request.instrument}
+        onSelect={selectInstrument}
+        busy={loading}
+      />
 
       <main id="katalog" className="mx-auto max-w-[1440px] px-4 pt-16 sm:px-6 lg:px-10 lg:pt-24">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Perpustakaan sample</p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Jelajahi katalog</h2>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Hasil pencarian</p>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Sample {instrumentLabel(request.instrument)}
+            </h2>
             <p className="mt-1.5 text-sm text-muted">
-              Saring berdasarkan instrumen, genre, nada, dan tempo. Klik play untuk preview.
+              Pencarian dijalankan oleh backend dengan filter <code className="text-amber">tag:indonesia</code>.
+              Klik play untuk mendengarkan preview dari Freesound.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3.5 text-xs font-semibold lg:hidden"
-            >
-              <Icon name="sliders" className="h-4 w-4 text-amber" />
-              Filter
-            </button>
-            <div className="relative">
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortOption)}
-                aria-label="Urutkan sample"
-                className="h-10 appearance-none rounded-xl border border-line bg-surface-2 pl-3.5 pr-9 text-xs font-semibold outline-none focus:border-amber/60"
-              >
-                <option value="populer">Paling populer</option>
-                <option value="terbaru">Terbaru</option>
-                <option value="bpm-asc">Tempo terendah</option>
-                <option value="bpm-desc">Tempo tertinggi</option>
-              </select>
-              <Icon
-                name="chevron-down"
-                className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex gap-8">
-          <FilterPanel
-            family={family}
-            onFamilyChange={setFamily}
-            genre={genre}
-            onGenreChange={setGenre}
-            keyName={keyName}
-            onKeyChange={setKeyName}
-            bpmMax={bpmMax}
-            onBpmMaxChange={setBpmMax}
-            resultCount={filtered.length}
-            onReset={resetFilters}
-            onQuickSearch={setQuery}
-            mobileOpen={mobileFiltersOpen}
-            onCloseMobile={() => setMobileFiltersOpen(false)}
-          />
-
-          <div className="min-w-0 flex-1">
-            {filtered.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                {filtered.map((sample) => (
-                  <SampleCard
-                    key={sample.id}
-                    sample={sample}
-                    isPlaying={playingId === sample.id}
-                    isPaused={paused}
-                    progress={playingId === sample.id ? progress : 0}
-                    onToggle={toggleSample}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="surface-card grid min-h-72 place-items-center rounded-2xl text-center">
-                <div>
-                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-line text-amber">
-                    <Icon name="search" className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 text-base font-bold">Sample tidak ditemukan</h3>
-                  <p className="mt-1 text-sm text-muted">Coba ubah kata kunci atau longgarkan filter kamu.</p>
-                  <button
-                    type="button"
-                    onClick={resetFilters}
-                    className="mt-5 rounded-xl bg-amber px-4 py-2 text-xs font-bold text-ink"
-                  >
-                    Reset filter
-                  </button>
-                </div>
-              </div>
+          <div className="rounded-xl border border-line bg-surface px-4 py-2 text-xs text-muted">
+            {loading ? "Memuat..." : `${result?.data.count ?? 0} sample ditemukan`}
+            {result && result.data.count > 0 && (
+              <span className="ml-2 text-cream/70">
+                · halaman {request.page}/{totalPages}
+              </span>
             )}
           </div>
         </div>
+
+        {result?.broadened && (
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber/30 bg-amber/10 px-4 py-3 text-xs text-amber">
+            <Icon name="sparkle" className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <p className="font-semibold">
+                Broader results — not all samples are tagged Indonesia.
+              </p>
+              <p className="mt-0.5 text-amber/75">
+                Hasil diperluas karena pencarian berfilter tidak menemukan sample.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {loading && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {Array.from({ length: PAGE_SIZE }, (_, index) => (
+              <div key={index} className="surface-card h-72 animate-pulse rounded-2xl" />
+            ))}
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="surface-card grid min-h-72 place-items-center rounded-2xl px-6 text-center">
+            <div className="max-w-md">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-amber/40 bg-amber/10 text-amber">
+                <Icon name="headphones" className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold">Sample belum bisa dimuat</h3>
+              <p className="mt-1.5 text-sm text-muted">{error.message}</p>
+              {error.retryable && (
+                <button
+                  type="button"
+                  onClick={retry}
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-amber px-4 py-2 text-xs font-bold text-ink"
+                >
+                  <Icon name="reset" className="h-3.5 w-3.5" />
+                  Coba lagi
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {!loading && !error && result && visibleResults.length === 0 && (
+          <div className="surface-card grid min-h-72 place-items-center rounded-2xl px-6 text-center">
+            <div>
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-line text-amber">
+                <Icon name="search" className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-base font-bold">
+                {result.data.results.length === 0
+                  ? "Belum ada sample untuk instrumen ini"
+                  : "Tidak ada kecocokan di halaman ini"}
+              </h3>
+              <p className="mt-1 text-sm text-muted">
+                {result.data.results.length === 0
+                  ? "Coba instrumen lain."
+                  : "Coba kata kunci lain untuk pencarian lokal."}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {!loading && !error && visibleResults.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {visibleResults.map((sample) => (
+              <SampleCard
+                key={sample.id}
+                sample={sample}
+                isPlaying={playingId === sample.id}
+                isPaused={paused}
+                progress={playingId === sample.id ? progress : 0}
+                duration={playingId === sample.id ? duration : sample.duration}
+                onToggle={toggleSample}
+              />
+            ))}
+          </div>
+        )}
+
+        {!loading && !error && result && result.data.count > PAGE_SIZE && (
+          <div className="mt-8 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => goToPage(request.page - 1)}
+              disabled={request.page <= 1}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-xs font-semibold transition hover:border-amber/50 disabled:opacity-40"
+            >
+              <Icon name="skip-back" className="h-3.5 w-3.5" />
+              Sebelumnya
+            </button>
+            <span className="text-xs text-muted">
+              {request.page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => goToPage(request.page + 1)}
+              disabled={request.page >= totalPages}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-xs font-semibold transition hover:border-amber/50 disabled:opacity-40"
+            >
+              Berikutnya
+              <Icon name="skip-forward" className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </main>
 
       <section id="tentang" className="mx-auto max-w-[1440px] px-4 pt-20 sm:px-6 lg:px-10 lg:pt-28">
         <div className="surface-card overflow-hidden rounded-3xl p-6 sm:p-10">
           <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Tentang prototype</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber">Tentang Swaraloka</p>
               <h2 className="mt-3 max-w-xl text-2xl font-extrabold tracking-tight sm:text-3xl">
-                Melestarikan suara daerah, satu sample demi satu.
+                Arsip suara nusantara, satu pencarian setiap instrumen.
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-                Swaraloka adalah konsep perpustakaan sample untuk produser musik yang ingin
-                memasukkan warna alat musik tradisional Indonesia ke dalam karya mereka. Versi ini
-                berfokus pada pengalaman menjelajah dan preview — seluruh audio demo dihasilkan secara
-                real-time di browser menggunakan Web Audio API.
+                Swaraloka mengirimkan ID instrumen ke backend, yang mencari sample di Freesound
+                dengan filter Indonesia. Kunci API tetap di server; browser hanya menerima hasil
+                berupa daftar sample dan URL preview. Setiap sample menampilkan nama kreator,
+                lisensi, dan tautan ke Freesound.
               </p>
             </div>
             <div className="space-y-3">
               {[
-                ["Preview instan", "Tekan play untuk mendengar karakter tiap instrumen tanpa mengunduh file."],
-                ["Filter musikal", "Cari berdasarkan jenis instrumen, genre, nada dasar, dan tempo."],
-                ["Siap dikembangkan", "Struktur data dan audio mudah diganti dengan sample asli berlisensi."],
+                ["Satu instrumen, satu request", "Frontend hanya mengirim instrument, page, dan page_size."],
+                ["Preview, bukan unduhan", "Audio diputar dari previews MP3, bukan dari download."],
+                ["Pagination via page", "Halaman berikutnya memakai page, bukan URL next dari Freesound."],
               ].map(([title, description], index) => (
                 <div key={title} className="flex gap-3 rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-amber/15 text-xs font-bold text-amber">
@@ -309,9 +354,9 @@ export default function App() {
         </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 py-8 text-[11px] text-muted">
-          <p>© 2026 Swaraloka — prototype konsep, bukan layanan komersial.</p>
+          <p>© 2026 Swaraloka — frontend prototype mengikuti API_CONTRACT.md.</p>
           <p className="flex items-center gap-1.5">
-            Dibuat untuk musik Indonesia
+            Sample oleh komunitas Freesound
             <span className="text-amber">✦</span>
           </p>
         </footer>
@@ -323,9 +368,10 @@ export default function App() {
         progress={progress}
         duration={duration}
         volume={volume}
+        notice={playbackNotice}
         onTogglePlay={() => playingSample && toggleSample(playingSample)}
         onStop={stopPlayback}
-        onSeek={(seconds) => playingSample && startSample(playingSample, seconds)}
+        onSeek={(seconds) => audioPlayer.seek(seconds)}
         onNext={() => skip(1)}
         onPrev={() => skip(-1)}
         onVolumeChange={setVolume}
