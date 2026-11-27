@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface HeaderProps {
   query: string;
@@ -45,6 +46,8 @@ export function Header({ query, onQueryChange }: HeaderProps) {
             className="h-10 w-full rounded-xl border border-line bg-surface-2/80 pl-9 pr-3 text-[13px] text-cream placeholder:text-muted/70 outline-none transition focus:border-amber/60 focus:ring-2 focus:ring-amber/10"
           />
         </div>
+
+        <ThemeToggle />
 
         <div className="hidden h-9 w-9 shrink-0 place-items-center rounded-full border border-amber/40 bg-amber/10 text-[11px] font-bold text-amber md:grid">
           SL

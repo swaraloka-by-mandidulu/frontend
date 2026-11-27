@@ -38,11 +38,11 @@ export function PlayerBar({
   onVolumeChange,
 }: PlayerBarProps) {
   const percent = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0;
-  const fill = `linear-gradient(to right, #f0a93c ${percent}%, #272d37 ${percent}%)`;
-  const volumeFill = `linear-gradient(to right, #f0a93c ${volume * 100}%, #272d37 ${volume * 100}%)`;
+  const fill = `linear-gradient(to right, var(--color-amber) ${percent}%, var(--color-line) ${percent}%)`;
+  const volumeFill = `linear-gradient(to right, var(--color-amber) ${volume * 100}%, var(--color-line) ${volume * 100}%)`;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-xl">
+    <div className="player-enter fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
         <div className="flex min-w-0 items-center gap-3 sm:w-56 lg:w-64">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-surface-2 text-amber">

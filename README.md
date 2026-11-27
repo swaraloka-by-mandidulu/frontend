@@ -32,6 +32,7 @@ npm run preview
 - Menampilkan `name`, `username`, `license`, dan tautan `url` untuk setiap sample.
 - Pagination memakai `page`, bukan URL `next`/`previous` dari Freesound.
 - Error ditampilkan sebagai pesan aman; detail backend tidak dicekup mentah ke UI.
+- Toggle terang/gelap tersimpan di `localStorage` (`swaraloka-theme`) dengan transisi halus.
 
 ## Struktur
 

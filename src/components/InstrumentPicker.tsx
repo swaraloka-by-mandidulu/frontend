@@ -25,23 +25,24 @@ export function InstrumentPicker({ selected, onSelect, busy = false }: Instrumen
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {instruments.map((instrument) => {
+        {instruments.map((instrument, index) => {
           const active = instrument.id === selected;
           return (
             <button
               key={instrument.id}
               type="button"
+              style={{ animationDelay: `${index * 35}ms` }}
               onClick={() => onSelect(instrument.id)}
               aria-pressed={active}
               disabled={busy}
-              className={`group flex items-center gap-3 rounded-xl border p-3 text-left transition disabled:cursor-wait ${
+              className={`rise group flex items-center gap-3 rounded-xl border p-3 text-left transition disabled:cursor-wait ${
                 active
                   ? "border-amber bg-amber/10"
                   : "border-line bg-surface hover:border-amber/40 hover:bg-surface-2"
               }`}
             >
               <span
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[10px] font-extrabold text-ink"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[10px] font-extrabold text-[#111318]"
                 style={{ backgroundColor: instrument.accent }}
               >
                 {instrument.initials}

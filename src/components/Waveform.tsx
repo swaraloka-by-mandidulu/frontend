@@ -6,6 +6,7 @@ interface WaveformProps {
   progress?: number;
   active?: boolean;
   color?: string;
+  idleColor?: string;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ export function Waveform({
   progress = 0,
   active = false,
   color = "#f0a93c",
+  idleColor = "var(--wave-idle)",
   className = "",
 }: WaveformProps) {
   const heights = useMemo(() => seededHeights(seed, bars), [seed, bars]);
@@ -45,7 +47,7 @@ export function Waveform({
             className="min-w-[2px] flex-1 rounded-full transition-colors duration-150"
             style={{
               height: `${height * 100}%`,
-              backgroundColor: played ? color : "rgba(244, 241, 234, 0.2)",
+              backgroundColor: played ? color : idleColor,
             }}
           />
         );

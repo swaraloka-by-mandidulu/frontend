@@ -12,6 +12,36 @@
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
+:root {
+  color-scheme: dark;
+  --card-from: #191d24;
+  --card-to: #12151a;
+  --grid-line: rgba(255, 255, 255, 0.025);
+  --hero-glow-1: rgba(240, 169, 60, 0.16);
+  --hero-glow-2: rgba(111, 192, 176, 0.08);
+  --panel-glow: rgba(240, 169, 60, 0.05);
+  --wave-idle: rgba(244, 241, 234, 0.2);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f5f2ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1eee8;
+  --color-line: #dcd6ca;
+  --color-amber: #b46f10;
+  --color-amber-soft: #d98a1c;
+  --color-cream: #1a1c20;
+  --color-muted: #6d7480;
+  --card-from: #ffffff;
+  --card-to: #faf8f4;
+  --grid-line: rgba(26, 28, 32, 0.05);
+  --hero-glow-1: rgba(180, 111, 16, 0.12);
+  --hero-glow-2: rgba(60, 130, 115, 0.1);
+  --panel-glow: rgba(180, 111, 16, 0.06);
+  --wave-idle: rgba(26, 28, 32, 0.16);
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -41,7 +71,7 @@
 
   ::selection {
     background: var(--color-amber);
-    color: #111318;
+    color: var(--color-surface);
   }
 }
 
@@ -51,20 +81,24 @@
   }
 
   .surface-card {
-    background: linear-gradient(160deg, #191d24 0%, #12151a 100%);
+    background: linear-gradient(160deg, var(--card-from) 0%, var(--card-to) 100%);
     border: 1px solid var(--color-line);
   }
 
   .hero-glow {
     background:
-      radial-gradient(ellipse 55% 70% at 78% 18%, rgba(240, 169, 60, 0.16), transparent 70%),
-      radial-gradient(ellipse 40% 55% at 12% 90%, rgba(111, 192, 176, 0.08), transparent 70%);
+      radial-gradient(ellipse 55% 70% at 78% 18%, var(--hero-glow-1), transparent 70%),
+      radial-gradient(ellipse 40% 55% at 12% 90%, var(--hero-glow-2), transparent 70%);
+  }
+
+  .hero-panel-glow {
+    background: radial-gradient(ellipse at center, var(--panel-glow), transparent 65%);
   }
 
   .grid-texture {
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 48px 48px;
   }
 
@@ -102,6 +136,17 @@
     border: 2px solid var(--color-surface);
     cursor: pointer;
   }
+
+  .skeleton {
+    background: linear-gradient(
+      100deg,
+      var(--card-from) 25%,
+      var(--card-to) 50%,
+      var(--card-from) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
 }
 
 @keyframes eq {
@@ -122,7 +167,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -131,5 +176,56 @@
 }
 
 .rise {
-  animation: rise 0.45s ease-out both;
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes player-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.player-enter {
+  animation: player-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.theme-toggle svg {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle:hover svg {
+  transform: rotate(18deg) scale(1.08);
+}
+
+.theme-animating *,
+.theme-animating *::before,
+.theme-animating *::after {
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    color 0.28s ease,
+    fill 0.28s ease,
+    box-shadow 0.28s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

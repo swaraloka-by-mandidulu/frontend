@@ -228,7 +228,7 @@ export default function App() {
         {loading && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {Array.from({ length: PAGE_SIZE }, (_, index) => (
-              <div key={index} className="surface-card h-72 animate-pulse rounded-2xl" />
+              <div key={index} className="skeleton h-72 rounded-2xl border border-line" />
             ))}
           </div>
         )}
@@ -277,10 +277,11 @@ export default function App() {
 
         {!loading && !error && visibleResults.length > 0 && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {visibleResults.map((sample) => (
+            {visibleResults.map((sample, index) => (
               <SampleCard
                 key={sample.id}
                 sample={sample}
+                index={index}
                 isPlaying={playingId === sample.id}
                 isPaused={paused}
                 progress={playingId === sample.id ? progress : 0}

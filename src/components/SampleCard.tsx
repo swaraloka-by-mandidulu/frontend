@@ -8,6 +8,7 @@ interface SampleCardProps {
   isPaused: boolean;
   progress: number;
   duration: number;
+  index?: number;
   onToggle: (sample: SoundSample) => void;
 }
 
@@ -26,6 +27,7 @@ export function SampleCard({
   isPaused,
   progress,
   duration,
+  index = 0,
   onToggle,
 }: SampleCardProps) {
   const accent = accents[sample.id % accents.length];
@@ -34,7 +36,10 @@ export function SampleCard({
   );
 
   return (
-    <article className="surface-card group flex flex-col overflow-hidden rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:border-amber/40">
+    <article
+      className="surface-card rise group flex flex-col overflow-hidden rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:border-amber/40"
+      style={{ animationDelay: `${Math.min(index, 11) * 45}ms` }}
+    >
       <div
         className="relative h-28 overflow-hidden border-b border-line/60"
         style={{ background: `radial-gradient(ellipse at 50% 130%, ${accent}2e, transparent 72%)` }}

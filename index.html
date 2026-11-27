@@ -7,6 +7,22 @@
       name="description"
       content="Swaraloka — perpustakaan sample alat musik tradisional Indonesia untuk produksi musik kamu."
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("swaraloka-theme");
+          var theme =
+            saved === "light" || saved === "dark"
+              ? saved
+              : window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
     <title>Swaraloka — Sample Musik Tradisional Indonesia</title>
   </head>
   <body>
