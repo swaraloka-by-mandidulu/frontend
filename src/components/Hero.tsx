@@ -95,7 +95,7 @@ export function Hero() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold">Contoh hasil pencarian gamelan</p>
-                <p className="text-xs text-muted">Preview dari Freesound · atribusi kreator</p>
+                <p className="text-xs text-muted">Cuplikan audio · atribusi kreator</p>
               </div>
               <div className="flex h-6 items-end gap-[3px]">
                 {[0, 1, 2, 3].map((bar) => (

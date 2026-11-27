@@ -47,7 +47,7 @@ export function SampleCard({
         <div className="grid-texture absolute inset-0 opacity-40" />
         <div className="absolute inset-x-0 bottom-0 h-[68px] px-4">
           <Waveform
-            seed={`freesound-${sample.id}`}
+            seed={`sample-${sample.id}`}
             bars={42}
             color={accent}
             active={isPlaying}
@@ -59,7 +59,7 @@ export function SampleCard({
           {formatTime(sample.duration)}
         </span>
         <span className="absolute right-3 top-3 rounded-md border border-line bg-ink/70 px-2 py-1 text-[10px] font-medium text-muted backdrop-blur">
-          Freesound
+          Cuplikan
         </span>
 
         <button
@@ -105,7 +105,7 @@ export function SampleCard({
             rel="noreferrer noopener"
             className="inline-flex items-center gap-1 font-semibold text-amber transition hover:gap-1.5"
           >
-            Lihat di Freesound
+            Lihat sumber asli
             <Icon name="arrow-right" className="h-3 w-3" />
           </a>
           {typeof sample.score === "number" && (

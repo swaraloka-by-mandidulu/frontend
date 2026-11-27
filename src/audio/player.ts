@@ -33,7 +33,7 @@ function element(): HTMLAudioElement {
   return audio;
 }
 
-/** Playback uses only Freesound `previews`, never `download`. */
+/** Playback uses only preview URLs, never full downloads. */
 export const audioPlayer = {
   async play(sample: SoundSample, next: PlayerHandlers) {
     const preview = sample.previews?.["preview-hq-mp3"] ?? sample.previews?.["preview-lq-mp3"];

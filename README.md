@@ -1,7 +1,7 @@
 # Swaraloka (Frontend Prototype)
 
 Frontend Swaraloka mengikuti `API_CONTRACT.md`: pengguna memilih instrumen, frontend meminta
-sample ke backend `be-Sounner`, lalu memutar preview dari Freesound dan menampilkan atribusi.
+sample ke backend `be-Sounner`, lalu memutar cuplikan audio dan menampilkan atribusi.
 
 ## Menjalankan
 
@@ -13,8 +13,9 @@ npm run dev
 
 Buka `http://localhost:5173`.
 
-Default `VITE_API_BASE_URL` adalah `http://localhost:8000`. Backend wajib mengizinkan origin
-frontend lewat CORS (`http://localhost:5173` untuk Vite).
+Nilai `VITE_API_BASE_URL` di `.env` adalah `http://127.0.0.1:8000` (fallback kode juga memakai
+alamat ini). Backend wajib mengizinkan origin frontend lewat CORS — kalau dibuka lewat
+`http://127.0.0.1:5173`, origin yang diizinkan juga harus `http://127.0.0.1:5173`.
 
 ## Build produksi
 
@@ -26,11 +27,11 @@ npm run preview
 ## Alur sesuai kontrak
 
 - Hanya mengirim `instrument`, `page`, dan `page_size` ke `GET /sounds/search`.
-- Tidak memanggil Freesound langsung, tidak mengirim `key`, `query`, `filter`, `tag`, atau `descriptor`.
-- Membaca header `X-Freesound-Broadened` dan menampilkan catatan hasil yang diperluas.
+- Tidak memanggil penyedia sample langsung, tidak mengirim `key`, `query`, `filter`, `tag`, atau `descriptor`.
+- Membaca header penanda hasil diperluas dan menampilkan catatan saat hasil dilebarkan.
 - Memutar `previews["preview-hq-mp3"]` dengan fallback `preview-lq-mp3`.
 - Menampilkan `name`, `username`, `license`, dan tautan `url` untuk setiap sample.
-- Pagination memakai `page`, bukan URL `next`/`previous` dari Freesound.
+- Pagination memakai `page`, bukan tautan lanjutan dari penyedia sample.
 - Error ditampilkan sebagai pesan aman; detail backend tidak dicekup mentah ke UI.
 - Toggle terang/gelap tersimpan di `localStorage` (`swaraloka-theme`) dengan transisi halus.
 
@@ -44,7 +45,7 @@ npm run preview
 
 ## Catatan backend
 
-Sesuai catatan di `API_CONTRACT.md`, backend harus memetakan `instrument` ke query Freesound,
+Sesuai catatan di `API_CONTRACT.md`, backend harus memetakan `instrument` ke query penyedia sample,
 menambahkan `tag:indonesia` sebagai default, melakukan retry tanpa filter saat `count: 0`,
-mengirim header `X-Freesound-Broadened`, dan mengaktifkan CORS. Frontend tidak dapat
+mengirim header penanda hasil diperluas, dan mengaktifkan CORS. Frontend tidak dapat
 menggantikan tanggung jawab tersebut.

@@ -198,7 +198,7 @@ export default function App() {
             </h2>
             <p className="mt-1.5 text-sm text-muted">
               Pencarian dijalankan oleh backend dengan filter <code className="text-amber">tag:indonesia</code>.
-              Klik play untuk mendengarkan preview dari Freesound.
+              Klik play untuk mendengarkan cuplikan audio tiap sample.
             </p>
           </div>
           <div className="rounded-xl border border-line bg-surface px-4 py-2 text-xs text-muted">
@@ -328,17 +328,17 @@ export default function App() {
                 Arsip suara nusantara, satu pencarian setiap instrumen.
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-                Swaraloka mengirimkan ID instrumen ke backend, yang mencari sample di Freesound
-                dengan filter Indonesia. Kunci API tetap di server; browser hanya menerima hasil
-                berupa daftar sample dan URL preview. Setiap sample menampilkan nama kreator,
-                lisensi, dan tautan ke Freesound.
+                Swaraloka mengirimkan ID instrumen ke backend, yang mencari arsip sample
+                dengan filter Indonesia. Kunci akses tetap di server; browser hanya menerima
+                daftar sample dan tautan cuplikan audio. Setiap sample menampilkan nama kreator,
+                lisensi, dan tautan ke sumber aslinya.
               </p>
             </div>
             <div className="space-y-3">
               {[
                 ["Satu instrumen, satu request", "Frontend hanya mengirim instrument, page, dan page_size."],
                 ["Preview, bukan unduhan", "Audio diputar dari previews MP3, bukan dari download."],
-                ["Pagination via page", "Halaman berikutnya memakai page, bukan URL next dari Freesound."],
+                ["Pagination via page", "Halaman berikutnya memakai page, bukan tautan lanjutan dari penyedia sample."],
               ].map(([title, description], index) => (
                 <div key={title} className="flex gap-3 rounded-xl border border-line/70 bg-surface-2/50 p-3.5">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-amber/15 text-xs font-bold text-amber">
@@ -357,7 +357,7 @@ export default function App() {
         <footer className="flex flex-wrap items-center justify-between gap-3 py-8 text-[11px] text-muted">
           <p>© 2026 Swaraloka — frontend prototype mengikuti API_CONTRACT.md.</p>
           <p className="flex items-center gap-1.5">
-            Sample oleh komunitas Freesound
+            Sample oleh komunitas kreator audio
             <span className="text-amber">✦</span>
           </p>
         </footer>

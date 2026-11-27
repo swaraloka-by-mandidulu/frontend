@@ -5,7 +5,7 @@ import type {
   SearchResponse,
 } from "../types";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export class SamplesApiError extends Error {
   constructor(
@@ -74,7 +74,7 @@ function describeHttpError(status: number): {
 /**
  * Fetch one page of sounds for a canonical instrument ID.
  * Per API_CONTRACT.md this is the ONLY search call the frontend makes:
- * no Freesound query, tag, descriptor, filter, or API key is sent here.
+ * no provider query, tag, descriptor, filter, or API key is sent here.
  */
 export async function getInstrumentSamples(
   instrument: InstrumentId,
