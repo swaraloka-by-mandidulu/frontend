@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { SoundSample } from "../types";
+import { downloadSamplePreview } from "../utils/download";
 import { Icon } from "./Icon";
 import { Waveform } from "./Waveform";
 
@@ -10,6 +12,7 @@ interface SampleCardProps {
   duration: number;
   index?: number;
   onToggle: (sample: SoundSample) => void;
+  onNotice?: (message: string) => void;
 }
 
 const accents = ["#f0a93c", "#8bc46c", "#6fc0b0", "#d98b63", "#e8b84b", "#c9a06b"];
@@ -29,11 +32,25 @@ export function SampleCard({
   duration,
   index = 0,
   onToggle,
+  onNotice,
 }: SampleCardProps) {
+  const [downloading, setDownloading] = useState(false);
   const accent = accents[sample.id % accents.length];
   const hasPreview = Boolean(
     sample.previews?.["preview-hq-mp3"] ?? sample.previews?.["preview-lq-mp3"],
   );
+
+  async function handleDownload() {
+    setDownloading(true);
+    try {
+      await downloadSamplePreview(sample);
+      onNotice?.("Cuplikan audio sedang diunduh.");
+    } catch (error) {
+      onNotice?.((error as Error).message || "Gagal mengunduh cuplikan audio.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   return (
     <article
@@ -108,9 +125,16 @@ export function SampleCard({
             Lihat sumber asli
             <Icon name="arrow-right" className="h-3 w-3" />
           </a>
-          {typeof sample.score === "number" && (
-            <span className="ml-auto font-mono text-cream/60">skor {sample.score.toFixed(1)}</span>
-          )}
+          <button
+            type="button"
+            onClick={() => void handleDownload()}
+            disabled={!hasPreview || downloading}
+            aria-label={`Unduh cuplikan ${sample.name}`}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-amber/40 px-2.5 py-1.5 text-[10px] font-bold text-amber transition hover:bg-amber/10 disabled:opacity-40"
+          >
+            <Icon name="download" className="h-3.5 w-3.5" />
+            {downloading ? "Mengunduh..." : "Unduh"}
+          </button>
         </div>
       </div>
     </article>

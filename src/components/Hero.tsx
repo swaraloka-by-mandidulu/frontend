@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Icon } from "./Icon";
 import { Waveform } from "./Waveform";
 
@@ -44,19 +45,19 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="#instrumen"
+            <Link
+              to="/instrumen"
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber px-5 text-sm font-bold text-ink transition hover:bg-amber-soft"
             >
-              Pilih instrumen
+              Jelajahi instrumen
               <Icon name="arrow-right" className="h-4 w-4" />
-            </a>
-            <a
-              href="#katalog"
+            </Link>
+            <Link
+              to="/katalog"
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-5 text-sm font-semibold text-cream/90 transition hover:border-amber/50 hover:text-amber"
             >
-              Lihat katalog
-            </a>
+              Buka katalog
+            </Link>
           </div>
 
           <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-5">

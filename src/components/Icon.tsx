@@ -20,7 +20,8 @@ export type IconName =
   | "skip-back"
   | "skip-forward"
   | "sun"
-  | "moon";
+  | "moon"
+  | "download";
 
 const paths: Record<IconName, ReactNode> = {
   search: (
@@ -121,6 +122,13 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
+  download: (
+    <>
+      <path d="M12 4v11" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M4 19h16" />
+    </>
+  ),
 };
 
 interface IconProps {

@@ -34,6 +34,10 @@ npm run preview
 - Pagination memakai `page`, bukan tautan lanjutan dari penyedia sample.
 - Error ditampilkan sebagai pesan aman; detail backend tidak dicekup mentah ke UI.
 - Toggle terang/gelap tersimpan di `localStorage` (`swaraloka-theme`) dengan transisi halus.
+- Katalog berada di halaman tersendiri (`/katalog`), dengan halaman instrumen di `/instrumen`
+  dan detail tiap alat di `/instrumen/:id`.
+- Tombol unduh menyimpan **cuplikan MP3** yang diputar, bukan endpoint `download` asli
+  yang dilarang kontrak.
 
 ## Struktur
 
