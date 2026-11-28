@@ -3,7 +3,7 @@
 Frontend Swaraloka mengikuti `API_CONTRACT.md`: pengguna memilih instrumen, frontend meminta
 sample ke backend `be-Sounner`, lalu memutar cuplikan audio dan menampilkan atribusi.
 
-## Menjalankan
+## Menjalankan 
 
 ```bash
 cp .env.example .env   # sesuaikan VITE_API_BASE_URL jika backend di origin lain
